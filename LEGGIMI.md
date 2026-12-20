@@ -59,21 +59,13 @@ La firma fissa usa **4 Secrets** (Settings → Secrets and variables → Actions
 
 | Secret | Contenuto |
 |---|---|
-| `KEYSTORE_PASSWORD` | password del keystore, scelta da te (almeno 6 caratteri) |
+| `KEYSTORE_PASSWORD` | password del keystore |
 | `KEY_ALIAS` | `customband` |
-| `KEY_PASSWORD` | password della chiave, scelta da te (almeno 6 caratteri) |
-| `KEYSTORE_BASE64` | il file `customband.jks` in base64 (lo crea GitHub, vedi sotto) |
+| `KEY_PASSWORD` | password della chiave |
+| `KEYSTORE_BASE64` | il file `customband.jks` in base64 (una riga lunga) |
 
-### Creare la chiave dal telefono
-1. Crea i primi 3 Secrets: `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-2. **Actions → Crea chiave di firma (una volta sola) → Run workflow**.
-3. Apri l'esecuzione finita e scarica l'artefatto **chiave-CustomBand** (resta 3 giorni).
-4. Apri `KEYSTORE_BASE64.txt`, copia tutto il testo e crea il Secret **`KEYSTORE_BASE64`**.
-5. Conserva `customband.jks` e le password in un posto sicuro (es. il gestore password): senza,
-   gli aggiornamenti futuri non si installano sopra. Poi elimina l'artefatto da GitHub.
-6. **Actions → Compila APK → Run workflow**: la versione finirà con **k**.
-
-Il workflow si rifiuta di creare una seconda chiave se `KEYSTORE_BASE64` esiste già.
+I valori sono nei file `Secrets-CustomBand.txt` e `KEYSTORE_BASE64.txt` consegnati insieme al progetto
+(non sono nel repo). Conserva `customband.jks` e le password: senza, gli aggiornamenti non si installano sopra.
 
 Con i Secrets la versione finisce con **k** (es. `v1.0 (1) · 20.12.26k`) e gli aggiornamenti si installano sopra.
 Senza Secrets l'APK si firma con la chiave di debug (senza k).
