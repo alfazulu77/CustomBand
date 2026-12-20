@@ -1,20 +1,20 @@
-# ApriCancello — v1.0 (1)
+# CustomBand — v1.0 (1)
 
 Apre il **cancello di casa** (o qualsiasi cosa in Home Assistant) con i **tasti musicali**
 della **Xiaomi Smart Band 11 Active**. La band non accetta app esterne, ma i suoi tasti
-⏮ ⏯ ⏭ comandano il «lettore musicale» del telefono: ApriCancello si presenta come lettore
+⏮ ⏯ ⏭ comandano il «lettore musicale» del telefono: CustomBand si presenta come lettore
 e trasforma ogni tasto in un comando per Home Assistant.
 
 ## Come funziona
-- Sulla band apri i **comandi musicali**: il titolo del «brano» mostra `ApriCancello pronto`,
+- Sulla band apri i **comandi musicali**: il titolo del «brano» mostra `CustomBand pronto`,
   sotto c'è cosa fa ogni tasto (es. `<< Garage   >> Cancello`).
 - **Doppia pressione** (attiva di base): il primo tocco scrive sulla band `Premi ancora: Cancello`,
   il secondo entro 5 s esegue. Così non apri il cancello per sbaglio.
 - L'esito compare sulla band (`OK: Cancello` / `ERRORE: Cancello`) e, se in **Mi Fitness** hai attivato
-  le notifiche di ApriCancello, la band **vibra** con l'avviso.
+  le notifiche di CustomBand, la band **vibra** con l'avviso.
 - **Musica vera**: se un'altra app suona (Spotify, YouTube…), i tasti tornano a lei. Quando smette,
-  ApriCancello se li riprende dopo 60 s (regolabile), oppure subito con «Riprendi i tasti»
-  (app, notifica o riquadro delle impostazioni rapide).
+  CustomBand se li riprende dopo 60 s (regolabile), oppure subito con «Riprendi i tasti»
+  (app, notifica o riquadro «CustomBand» nelle impostazioni rapide).
 - Fuori casa il comando passa da Home Assistant come sempre (WireGuard / HomeVpn, oppure l'indirizzo di riserva).
 - Riparte da solo all'accensione del telefono.
 
@@ -40,7 +40,7 @@ e trasforma ogni tasto in un comando per Home Assistant.
 4. **Tasti → Imposta**: «Scegli da Home Assistant» mostra cancelli, serrature, pulsanti e script. Usa «Prova» per verificare.
 5. **Permessi e batteria**: notifiche, batteria senza restrizioni e, su Xiaomi/HyperOS, **Avvio automatico**.
 6. Accendi l'interruttore in alto, poi sulla band apri i comandi musicali.
-7. (Facoltativo) In **Mi Fitness → Notifiche app** attiva ApriCancello per la vibrazione con l'esito.
+7. (Facoltativo) In **Mi Fitness → Notifiche app** attiva CustomBand per la vibrazione con l'esito.
 
 ## Opzioni
 - **Tieni sempre i tasti (audio muto continuo)**: un audio silenzioso tiene l'app come «lettore attivo».
@@ -53,7 +53,7 @@ e trasforma ogni tasto in un comando per Home Assistant.
 - **v1.0 (1)**: prima versione.
 
 ## Compilazione su GitHub
-Ogni caricamento su `main` avvia **Actions → Compila APK**; l'APK è nell'artefatto **ApriCancello-apk**.
+Ogni caricamento su `main` avvia **Actions → Compila APK**; l'APK è nell'artefatto **CustomBand-apk**.
 
 La firma fissa usa **3 Secrets** (Settings → Secrets and variables → Actions):
 
@@ -66,8 +66,8 @@ La firma fissa usa **3 Secrets** (Settings → Secrets and variables → Actions
 Puoi riusare gli stessi 3 valori di HomeVpn (una chiave può firmare più app) oppure crearne una nuova:
 
 ```
-keytool -genkeypair -v -keystore apricancello.jks -alias apricancello -keyalg RSA -keysize 4096 -validity 36500
-base64 -w0 apricancello.jks   # → KEYSTORE_BASE64
+keytool -genkeypair -v -keystore customband.jks -alias customband -keyalg RSA -keysize 4096 -validity 36500
+base64 -w0 customband.jks   # → KEYSTORE_BASE64
 ```
 
 Con i Secrets la versione finisce con **k** (es. `v1.0 (1) · 20.12.26k`) e gli aggiornamenti si installano sopra.

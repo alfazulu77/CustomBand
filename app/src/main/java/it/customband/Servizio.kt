@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -34,8 +34,8 @@ class Servizio : Service() {
         private const val CANALE_ESITI = "esiti"
         private const val ID = 1
         private const val ID_ESITO = 2
-        const val RIPRENDI = "it.apricancello.RIPRENDI"
-        const val PREMI = "it.apricancello.PREMI"
+        const val RIPRENDI = "it.customband.RIPRENDI"
+        const val PREMI = "it.customband.PREMI"
         const val EXTRA_TASTO = "tasto"
 
         @Volatile var inEsecuzione = false
@@ -95,10 +95,10 @@ class Servizio : Service() {
         else startForeground(ID, n)
         inEsecuzione = true
 
-        sessione = MediaSession(this, "ApriCancello").apply {
+        sessione = MediaSession(this, "CustomBand").apply {
             setCallback(callback, h)
             setPlaybackState(statoLettore())
-            setMetadata(metadati("ApriCancello pronto"))
+            setMetadata(metadati("CustomBand pronto"))
             isActive = true
         }
         am.registerAudioPlaybackCallback(ascoltoAudio, h)
@@ -306,13 +306,13 @@ class Servizio : Service() {
     private fun metadati(titolo: String): MediaMetadata = MediaMetadata.Builder()
         .putString(MediaMetadata.METADATA_KEY_TITLE, titolo)
         .putString(MediaMetadata.METADATA_KEY_ARTIST, legenda())
-        .putString(MediaMetadata.METADATA_KEY_ALBUM, "ApriCancello")
+        .putString(MediaMetadata.METADATA_KEY_ALBUM, "CustomBand")
         .build()
 
     /** Mostra un messaggio sulla band (titolo del «brano»); null = torna a «pronto». durata 0 = resta. */
     private fun mostra(msg: String?, durata: Long = 6000) {
         h.removeCallbacks(tornaPronto)
-        sessione?.setMetadata(metadati(msg ?: "ApriCancello pronto"))
+        sessione?.setMetadata(metadati(msg ?: "CustomBand pronto"))
         if (!inPausa) ultimoMessaggio = msg ?: "Pronto"
         aggiorna()
         if (msg != null && durata > 0) h.postDelayed(tornaPronto, durata)
@@ -345,7 +345,7 @@ class Servizio : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = Notification.Builder(this, CANALE)
             .setSmallIcon(R.drawable.ic_cancello)
-            .setContentTitle(if (inPausa) "ApriCancello in pausa" else "ApriCancello · tasti della band attivi")
+            .setContentTitle(if (inPausa) "CustomBand in pausa" else "CustomBand · tasti della band attivi")
             .setContentText(ultimoMessaggio)
             .setContentIntent(apri)
             .setOngoing(true)

@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -22,7 +22,7 @@ class Riquadro : TileService() {
         val t = qsTile ?: return
         val on = Prefs(this).attivo
         t.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = "Cancello"
+        t.label = "CustomBand"
         if (android.os.Build.VERSION.SDK_INT >= 29) t.subtitle = when {
             !on -> "Spento"
             Servizio.inPausa -> "In pausa · tocca"

@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.app.Activity
 import android.content.res.Configuration

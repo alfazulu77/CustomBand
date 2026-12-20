@@ -27,11 +27,11 @@ val fixedStore: File? = (System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank(
 val hasFixedKey = fixedStore != null && fixedStore.exists()
 
 android {
-    namespace = "it.apricancello"
+    namespace = "it.customband"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "it.apricancello"
+        applicationId = "it.customband"
         minSdk = 26
         targetSdk = 35
         versionCode = appCode

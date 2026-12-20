@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -20,7 +20,7 @@ data class Comando(val nome: String, val entita: String, val conferma: Boolean) 
 
 /** Impostazioni salvate dell'app. */
 class Prefs(ctx: Context) {
-    private val sp: SharedPreferences = ctx.applicationContext.getSharedPreferences("apricancello", Context.MODE_PRIVATE)
+    private val sp: SharedPreferences = ctx.applicationContext.getSharedPreferences("customband", Context.MODE_PRIVATE)
 
     /** Tasti della band attivi (servizio acceso). */
     var attivo: Boolean

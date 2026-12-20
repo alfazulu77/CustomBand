@@ -29,8 +29,8 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/apricancello.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/apricancello.jks" >> "$GITHUB_ENV"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/customband.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/customband.jks" >> "$GITHUB_ENV"
             echo "Chiave fissa trovata: l'APK sarà firmato con la chiave fissa"
           else
             echo "::warning::Nessuna chiave nei Secrets: APK firmato con la chiave di debug (senza k nella versione)"
@@ -42,9 +42,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
-          mv app/build/outputs/apk/release/app-release.apk ApriCancello.apk
+          mv app/build/outputs/apk/release/app-release.apk CustomBand.apk
       - name: Salva l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: ApriCancello-apk
-          path: ApriCancello.apk
+          name: CustomBand-apk
+          path: CustomBand.apk

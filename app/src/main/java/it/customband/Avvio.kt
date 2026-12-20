@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.content.BroadcastReceiver
 import android.content.Context

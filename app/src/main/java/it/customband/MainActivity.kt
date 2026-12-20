@@ -1,4 +1,4 @@
-package it.apricancello
+package it.customband
 
 import android.Manifest
 import android.app.Activity
@@ -94,7 +94,7 @@ class MainActivity : Activity() {
 
         // intestazione con versione
         p.addView(ui.riga(
-            ui.peso(ui.testo("ApriCancello", 30f, grassetto = true)),
+            ui.peso(ui.testo("CustomBand", 30f, grassetto = true)),
             ui.testo(versione(), 13f, ui.tenue)
         ), ui.lp(top = 8))
 
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
         op.addView(ui.riga(ui.peso(ui.testo("Tieni sempre i tasti (audio muto continuo). Più affidabile, consuma un po' di più.", 14f)), swContinuo), ui.lp(top = 8))
         swContinuo.setOnCheckedChangeListener { _, on -> prefs.continuo = on; riavviaSeAttivo() }
         swEsito = Switch(this)
-        op.addView(ui.riga(ui.peso(ui.testo("Notifica con l'esito (la band vibra se in Mi Fitness hai attivato le notifiche di ApriCancello)", 14f)), swEsito), ui.lp(top = 10))
+        op.addView(ui.riga(ui.peso(ui.testo("Notifica con l'esito (la band vibra se in Mi Fitness hai attivato le notifiche di CustomBand)", 14f)), swEsito), ui.lp(top = 10))
         swEsito.setOnCheckedChangeListener { _, on -> prefs.notificaEsito = on }
         txtAttesa = ui.testo("", 14f)
         op.addView(ui.riga(ui.peso(txtAttesa), ui.bottone("Cambia") { chiediAttesa() }), ui.lp(top = 10))
@@ -157,7 +157,7 @@ class MainActivity : Activity() {
         rg.addView(ui.riga(ui.bottone("Svuota") { prefs.svuotaRegistro(); aggiornaRegistro() }), ui.lp(top = 10))
         p.addView(rg, ui.lp(top = 14))
 
-        p.addView(ui.testo("ApriCancello ${versione()}", 12f, ui.tenue).apply { gravity = Gravity.CENTER }, ui.lp(top = 20))
+        p.addView(ui.testo("CustomBand ${versione()}", 12f, ui.tenue).apply { gravity = Gravity.CENTER }, ui.lp(top = 20))
     }
 
     private fun versione(): String =
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
         val pm = getSystemService(PowerManager::class.java)
         voce(pm.isIgnoringBatteryOptimizations(packageName), "Batteria senza restrizioni", "Imposta") { chiediBatteria() }
         boxPermessi.addView(ui.riga(
-            ui.peso(ui.testo("Xiaomi/HyperOS: attiva anche «Avvio automatico» per ApriCancello.", 13f, ui.tenue)),
+            ui.peso(ui.testo("Xiaomi/HyperOS: attiva anche «Avvio automatico» per CustomBand.", 13f, ui.tenue)),
             ui.bottone("Apri") { apriAvvioAutomatico() }
         ), ui.lp(top = 8))
     }
