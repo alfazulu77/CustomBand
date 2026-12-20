@@ -14,8 +14,8 @@ val appVersion = "1.0"
 val appCode = 1
 val buildDate: String = LocalDate.now(ZoneId.of("Europe/Rome")).format(DateTimeFormatter.ofPattern("dd.MM.yy"))
 
-// Chiave di firma fissa (3 Secrets su GitHub: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS)
-// oppure keystore.properties in locale. La password della chiave è la stessa del keystore.
+// Chiave di firma fissa (4 Secrets su GitHub: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)
+// oppure keystore.properties in locale. Senza KEY_PASSWORD vale la password del keystore.
 val localProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }

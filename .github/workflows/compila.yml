@@ -15,13 +15,14 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Controlla i 3 Secrets (solo se presenti, mai i valori)
+      - name: Controlla i 4 Secrets (solo se presenti, mai i valori)
         env:
           S1: ${{ secrets.KEYSTORE_BASE64 }}
           S2: ${{ secrets.KEYSTORE_PASSWORD }}
           S3: ${{ secrets.KEY_ALIAS }}
+          S4: ${{ secrets.KEY_PASSWORD }}
         run: |
-          for v in "KEYSTORE_BASE64:$S1" "KEYSTORE_PASSWORD:$S2" "KEY_ALIAS:$S3"; do
+          for v in "KEYSTORE_BASE64:$S1" "KEYSTORE_PASSWORD:$S2" "KEY_ALIAS:$S3" "KEY_PASSWORD:$S4"; do
             n="${v%%:*}"; x="${v#*:}"; if [ -n "$x" ]; then echo "$n: presente"; else echo "::warning::$n: MANCANTE"; fi
           done
       - name: Prepara la chiave di firma fissa
@@ -39,6 +40,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace

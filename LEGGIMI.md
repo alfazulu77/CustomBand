@@ -55,20 +55,25 @@ e trasforma ogni tasto in un comando per Home Assistant.
 ## Compilazione su GitHub
 Ogni caricamento su `main` avvia **Actions → Compila APK**; l'APK è nell'artefatto **CustomBand-apk**.
 
-La firma fissa usa **3 Secrets** (Settings → Secrets and variables → Actions):
+La firma fissa usa **4 Secrets** (Settings → Secrets and variables → Actions → New repository secret):
 
 | Secret | Contenuto |
 |---|---|
-| `KEYSTORE_BASE64` | il file `.jks` in base64 |
-| `KEYSTORE_PASSWORD` | password del keystore (vale anche per la chiave) |
-| `KEY_ALIAS` | alias della chiave |
+| `KEYSTORE_PASSWORD` | password del keystore, scelta da te (almeno 6 caratteri) |
+| `KEY_ALIAS` | `customband` |
+| `KEY_PASSWORD` | password della chiave, scelta da te (almeno 6 caratteri) |
+| `KEYSTORE_BASE64` | il file `customband.jks` in base64 (lo crea GitHub, vedi sotto) |
 
-Puoi riusare gli stessi 3 valori di HomeVpn (una chiave può firmare più app) oppure crearne una nuova:
+### Creare la chiave dal telefono
+1. Crea i primi 3 Secrets: `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+2. **Actions → Crea chiave di firma (una volta sola) → Run workflow**.
+3. Apri l'esecuzione finita e scarica l'artefatto **chiave-CustomBand** (resta 3 giorni).
+4. Apri `KEYSTORE_BASE64.txt`, copia tutto il testo e crea il Secret **`KEYSTORE_BASE64`**.
+5. Conserva `customband.jks` e le password in un posto sicuro (es. il gestore password): senza,
+   gli aggiornamenti futuri non si installano sopra. Poi elimina l'artefatto da GitHub.
+6. **Actions → Compila APK → Run workflow**: la versione finirà con **k**.
 
-```
-keytool -genkeypair -v -keystore customband.jks -alias customband -keyalg RSA -keysize 4096 -validity 36500
-base64 -w0 customband.jks   # → KEYSTORE_BASE64
-```
+Il workflow si rifiuta di creare una seconda chiave se `KEYSTORE_BASE64` esiste già.
 
 Con i Secrets la versione finisce con **k** (es. `v1.0 (1) · 20.12.26k`) e gli aggiornamenti si installano sopra.
 Senza Secrets l'APK si firma con la chiave di debug (senza k).

@@ -1,0 +1,47 @@
+name: Crea chiave di firma (una volta sola)
+
+# Avvialo a mano: Actions → «Crea chiave di firma» → Run workflow.
+# Prima imposta i Secrets KEYSTORE_PASSWORD, KEY_ALIAS e KEY_PASSWORD.
+# Produce l'artefatto «chiave-CustomBand» con il file .jks e il testo base64 da incollare in KEYSTORE_BASE64.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  chiave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Crea il keystore
+        env:
+          GIA_PRESENTE: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$GIA_PRESENTE" ]; then
+            echo "::error::KEYSTORE_BASE64 esiste già: non creo una chiave nuova (gli aggiornamenti non si installerebbero più). Cancella quel Secret solo se sei sicuro."
+            exit 1
+          fi
+          for v in "KEYSTORE_PASSWORD:$KEYSTORE_PASSWORD" "KEY_ALIAS:$KEY_ALIAS" "KEY_PASSWORD:$KEY_PASSWORD"; do
+            n="${v%%:*}"; x="${v#*:}"; if [ -z "$x" ]; then echo "::error::Manca il Secret $n"; exit 1; fi
+          done
+          if [ ${#KEYSTORE_PASSWORD} -lt 6 ] || [ ${#KEY_PASSWORD} -lt 6 ]; then
+            echo "::error::Le password devono avere almeno 6 caratteri"; exit 1
+          fi
+          mkdir chiave
+          keytool -genkeypair -noprompt -storetype JKS -keystore chiave/customband.jks \
+            -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 36500 \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+            -dname "CN=CustomBand, O=alfazulu77, C=IT"
+          base64 -w0 chiave/customband.jks > chiave/KEYSTORE_BASE64.txt
+          echo "Chiave creata. Scarica l'artefatto, incolla il contenuto di KEYSTORE_BASE64.txt nel Secret KEYSTORE_BASE64 e conserva customband.jks."
+      - name: Salva la chiave
+        uses: actions/upload-artifact@v4
+        with:
+          name: chiave-CustomBand
+          path: chiave/
+          retention-days: 3
