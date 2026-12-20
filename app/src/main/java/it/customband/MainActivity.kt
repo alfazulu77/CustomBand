@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var btnRiprendi: TextView
     private lateinit var txtHa: TextView
     private lateinit var boxTasti: LinearLayout
+    private lateinit var swDiscreta: Switch
     private lateinit var swContinuo: Switch
     private lateinit var swEsito: Switch
     private lateinit var txtAttesa: TextView
@@ -134,8 +135,13 @@ class MainActivity : Activity() {
 
         // ---- opzioni
         val op = ui.scheda("Opzioni")
+        swDiscreta = Switch(this)
+        op.addView(ui.riga(ui.peso(ui.testo("Modalità discreta: il lettore resta «in pausa», niente Dynamic Island. " +
+            "Se la band non riceve i tasti, spegnila.", 14f)), swDiscreta), ui.lp(top = 8))
+        swDiscreta.setOnCheckedChangeListener { _, on -> prefs.discreta = on; aggiornaTutto(); riavviaSeAttivo() }
         swContinuo = Switch(this)
-        op.addView(ui.riga(ui.peso(ui.testo("Tieni sempre i tasti (audio muto continuo). Più affidabile, consuma un po' di più.", 14f)), swContinuo), ui.lp(top = 8))
+        op.addView(ui.riga(ui.peso(ui.testo("Tieni sempre i tasti (audio muto continuo). Solo con la modalità discreta spenta; " +
+            "più affidabile, consuma un po' di più.", 14f)), swContinuo), ui.lp(top = 10))
         swContinuo.setOnCheckedChangeListener { _, on -> prefs.continuo = on; riavviaSeAttivo() }
         swEsito = Switch(this)
         op.addView(ui.riga(ui.peso(ui.testo("Notifica con l'esito (la band vibra se in Mi Fitness hai attivato le notifiche di CustomBand)", 14f)), swEsito), ui.lp(top = 10))
@@ -175,8 +181,12 @@ class MainActivity : Activity() {
         swAttivo.setOnCheckedChangeListener(null)
         swAttivo.isChecked = prefs.attivo
         swAttivo.setOnCheckedChangeListener { _, on -> cambiaAttivo(on) }
+        swDiscreta.setOnCheckedChangeListener(null)
+        swDiscreta.isChecked = prefs.discreta
+        swDiscreta.setOnCheckedChangeListener { _, on -> prefs.discreta = on; aggiornaTutto(); riavviaSeAttivo() }
         swContinuo.setOnCheckedChangeListener(null)
         swContinuo.isChecked = prefs.continuo
+        swContinuo.isEnabled = !prefs.discreta
         swContinuo.setOnCheckedChangeListener { _, on -> prefs.continuo = on; riavviaSeAttivo() }
         swEsito.isChecked = prefs.notificaEsito
         txtAttesa.text = "Dopo la musica di altre app, riprendi i tasti dopo ${prefs.attesaRipresa} s"

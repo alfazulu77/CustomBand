@@ -54,6 +54,11 @@ class Prefs(ctx: Context) {
         .putBoolean("conferma_${t.chiave}", c.conferma)
         .apply()
 
+    /** Modalità discreta: il lettore resta «in pausa», così la Dynamic Island non si accende. */
+    var discreta: Boolean
+        get() = sp.getBoolean("discreta", true)
+        set(v) = sp.edit().putBoolean("discreta", v).apply()
+
     /** Audio muto continuo: i tasti restano sempre all'app (più affidabile, consuma un po' di più). */
     var continuo: Boolean
         get() = sp.getBoolean("continuo", true)

@@ -149,7 +149,7 @@ class Servizio : Service() {
         val ora = SystemClock.elapsedRealtime()
         if (ora - (ultimaPressione[t] ?: 0L) < 400) return   // doppio invio dello stesso tasto
         ultimaPressione[t] = ora
-        // lo stato resta sempre «in riproduzione», così la band mostra sempre gli stessi tasti
+        // lo stato non cambia mai, così la band mostra sempre gli stessi tasti
         sessione?.setPlaybackState(statoLettore())
 
         val c = prefs.comando(t)
@@ -268,12 +268,13 @@ class Servizio : Service() {
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
             t.write(ShortArray(campioni), 0, campioni)
-            if (prefs.continuo) t.setLoopPoints(0, campioni, -1)
+            val sempre = prefs.continuo && !prefs.discreta
+            if (sempre) t.setLoopPoints(0, campioni, -1)
             t.setVolume(0f)
             mutoAttivo = true
             t.play()
             muto = t
-            if (!prefs.continuo) h.postDelayed({ fermaMuto() }, 1500)
+            if (!sempre) h.postDelayed({ fermaMuto() }, 1500)
         } catch (e: Exception) {
             mutoAttivo = false
             prefs.annota("Audio muto non avviato: ${e.message}")
@@ -291,10 +292,12 @@ class Servizio : Service() {
 
     // ------------------------------------------------------------------ cosa vede la band
 
+    /** In modalità discreta il lettore risulta «in pausa»: niente Dynamic Island, i tasti arrivano lo stesso. */
     private fun statoLettore(): PlaybackState = PlaybackState.Builder()
         .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS)
-        .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+        .setState(if (prefs.discreta) PlaybackState.STATE_PAUSED else PlaybackState.STATE_PLAYING,
+            PlaybackState.PLAYBACK_POSITION_UNKNOWN, if (prefs.discreta) 0f else 1f)
         .build()
 
     /** Riga sotto al titolo: cosa fa ogni tasto, es. "<< Garage   >> Cancello". */
