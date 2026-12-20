@@ -1,4 +1,4 @@
-# CustomBand — v1.1 (2)
+# CustomBand — v1.2 (3)
 
 Apre il **cancello di casa** (o qualsiasi cosa in Home Assistant) con i **tasti musicali**
 della **Xiaomi Smart Band 11 Active**. La band non accetta app esterne, ma i suoi tasti
@@ -51,6 +51,7 @@ e trasforma ogni tasto in un comando per Home Assistant.
 - **Attesa prima di riprendere i tasti** dopo la musica di un'altra app.
 
 ## Novità
+- **v1.2 (3)**: nuova icona (band con tasto ⏭) al posto del cancello, anche in notifica e nel riquadro rapido.
 - **v1.1 (2)**: **modalità discreta** (attiva di base): il lettore resta «in pausa», così la Dynamic Island
   non si accende più; i tasti della band arrivano lo stesso. Se la band non li riceve, spegnila nelle Opzioni.
 - **v1.0 (1)**: prima versione.

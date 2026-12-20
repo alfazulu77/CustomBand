@@ -10,8 +10,8 @@ plugins {
 
 // Versione: aumenta appVersion e appCode a ogni aggiornamento.
 // Etichetta mostrata nell'app: "v1.0 (1) · 20.12.26k" (k = firmata con la chiave fissa)
-val appVersion = "1.1"
-val appCode = 2
+val appVersion = "1.2"
+val appCode = 3
 val buildDate: String = LocalDate.now(ZoneId.of("Europe/Rome")).format(DateTimeFormatter.ofPattern("dd.MM.yy"))
 
 // Chiave di firma fissa (4 Secrets su GitHub: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)

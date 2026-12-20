@@ -332,7 +332,7 @@ class Servizio : Service() {
         if (!prefs.notificaEsito) return
         try {
             val n = Notification.Builder(this, CANALE_ESITI)
-                .setSmallIcon(R.drawable.ic_cancello)
+                .setSmallIcon(R.drawable.ic_band)
                 .setContentTitle(titolo)
                 .setContentText(testo)
                 .setAutoCancel(true)
@@ -347,7 +347,7 @@ class Servizio : Service() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = Notification.Builder(this, CANALE)
-            .setSmallIcon(R.drawable.ic_cancello)
+            .setSmallIcon(R.drawable.ic_band)
             .setContentTitle(if (inPausa) "CustomBand in pausa" else "CustomBand · tasti della band attivi")
             .setContentText(ultimoMessaggio)
             .setContentIntent(apri)
