@@ -39,6 +39,9 @@ class MainActivity : Activity() {
     private lateinit var btnRiprendi: TextView
     private lateinit var txtHa: TextView
     private lateinit var boxTasti: LinearLayout
+    private lateinit var swAvvisi: Switch
+    private lateinit var txtAvvisi: TextView
+    private lateinit var boxAvvisi: LinearLayout
     private lateinit var swDiscreta: Switch
     private lateinit var swContinuo: Switch
     private lateinit var swEsito: Switch
@@ -125,6 +128,20 @@ class MainActivity : Activity() {
         ha.addView(ui.bottone("Prova collegamento", pieno = true) { provaHa() }, ui.lp(top = 8))
         p.addView(ha, ui.lp(top = 14))
 
+        // ---- comandi come avvisi (senza lettore musicale)
+        val av = ui.scheda("Comandi sulla band (senza musica)")
+        swAvvisi = Switch(this)
+        av.addView(ui.riga(ui.peso(ui.testo("Mostra i comandi fra gli avvisi della band", 15f)), swAvvisi), ui.lp(top = 8))
+        av.addView(ui.testo("Ogni comando arriva sulla band come avviso: cancellalo dalla band per eseguirlo. " +
+            "Poi torna da solo con l'esito. «Cancella tutto» non esegue niente. " +
+            "Accendendo questa voce si spengono i tasti musicali, così CustomBand non è più un lettore musicale.", 13f, ui.tenue), ui.lp(top = 6))
+        txtAvvisi = ui.testo("", 13.5f, ui.giallo)
+        av.addView(txtAvvisi, ui.lp(top = 8))
+        boxAvvisi = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        av.addView(boxAvvisi, ui.lp(top = 4))
+        av.addView(ui.bottone("+ Nuovo comando", pieno = true) { modificaComando(null) }, ui.lp(top = 12))
+        p.addView(av, ui.lp(top = 14))
+
         // ---- tasti
         val ta = ui.scheda("Tasti musicali della band")
         ta.addView(ui.testo("Sulla band apri i comandi musicali: ogni tasto esegue il comando scelto. " +
@@ -189,6 +206,10 @@ class MainActivity : Activity() {
         swContinuo.isEnabled = !prefs.discreta
         swContinuo.setOnCheckedChangeListener { _, on -> prefs.continuo = on; riavviaSeAttivo() }
         swEsito.isChecked = prefs.notificaEsito
+        swAvvisi.setOnCheckedChangeListener(null)
+        swAvvisi.isChecked = prefs.usaAvvisi
+        swAvvisi.setOnCheckedChangeListener { _, on -> cambiaAvvisi(on) }
+        aggiornaAvvisi()
         txtAttesa.text = "Dopo la musica di altre app, riprendi i tasti dopo ${prefs.attesaRipresa} s"
         aggiornaHa()
         aggiornaTasti()
@@ -198,10 +219,10 @@ class MainActivity : Activity() {
 
     private fun aggiornaStato() {
         val (titolo, colore, dettaglio) = when {
-            !prefs.attivo -> Triple("Spento", ui.tenue, "Accendi l'interruttore per ricevere i tasti della band.")
+            !prefs.attivo -> Triple("Tasti musicali spenti", ui.tenue, "Accendi l'interruttore solo se vuoi usare anche i tasti musicali della band.")
             !Servizio.inEsecuzione -> Triple("Avvio…", ui.giallo, "Il servizio si sta avviando.")
             Servizio.inPausa -> Triple("In pausa", ui.giallo, Servizio.ultimoMessaggio + "\nQuando la musica finisce riprende da solo, oppure tocca qui sotto.")
-            else -> Triple("Tasti attivi", ui.accento, "Ultimo: " + Servizio.ultimoMessaggio)
+            else -> Triple("Tasti musicali attivi", ui.accento, "Ultimo: " + Servizio.ultimoMessaggio)
         }
         txtStato.text = titolo
         pallino.background = ui.tondo(colore, 8f)
@@ -235,6 +256,29 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun aggiornaAvvisi() {
+        txtAvvisi.text = when {
+            !prefs.usaAvvisi -> ""
+            !Avvisi.permesso(this) -> "⚠ Manca l'accesso alle notifiche: vedi «Permessi e batteria»."
+            !Avvisi.collegato -> "⚠ In attesa di Android: se resta così, spegni e riaccendi l'accesso alle notifiche."
+            else -> "In Mi Fitness → Notifiche app deve essere attiva CustomBand."
+        }
+        txtAvvisi.visibility = if (txtAvvisi.text.isBlank()) View.GONE else View.VISIBLE
+        boxAvvisi.removeAllViews()
+        for (c in prefs.comandiBand()) {
+            boxAvvisi.addView(ui.separatore())
+            val sw = Switch(this).apply {
+                isChecked = c.attivo
+                setOnCheckedChangeListener { _, on -> prefs.salvaComandoBand(c.copy(attivo = on)); Avvisi.aggiorna(this@MainActivity) }
+            }
+            boxAvvisi.addView(ui.riga(ui.peso(ui.testo(c.titolo, 16f, grassetto = true)), sw))
+            boxAvvisi.addView(ui.testo("${HA.nomeAzione(c.entita, c.servizio)} · ${c.entita}" +
+                (if (c.conferma) "\nCon conferma" else "\nSenza conferma"), 13.5f, ui.tenue), ui.lp(top = 2))
+            boxAvvisi.addView(ui.riga(ui.bottone("Modifica") { modificaComando(c) }, spazio(),
+                ui.bottone("Prova") { prova(c.titolo, c.entita, c.servizio) }), ui.lp(top = 8))
+        }
+    }
+
     private fun aggiornaRegistro() {
         val r = prefs.registro()
         txtRegistro.text = if (r.isEmpty()) "Nessun evento" else r.take(15).joinToString("\n")
@@ -248,6 +292,8 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 12)
             }
         }
+        if (prefs.usaAvvisi)
+            voce(Avvisi.permesso(this), "Accesso alle notifiche (per sapere quando cancelli un comando dalla band)", "Concedi") { chiediAccesso() }
         val pm = getSystemService(PowerManager::class.java)
         voce(pm.isIgnoringBatteryOptimizations(packageName), "Batteria senza restrizioni", "Imposta") { chiediBatteria() }
         boxPermessi.addView(ui.riga(
@@ -344,6 +390,73 @@ class MainActivity : Activity() {
             .setNegativeButton("Annulla", null).show()
     }
 
+    private fun cambiaAvvisi(on: Boolean) {
+        prefs.usaAvvisi = on
+        // il «lettore musicale» accende la Dynamic Island: con gli avvisi non serve più
+        if (on && prefs.attivo) {
+            prefs.attivo = false
+            Servizio.ferma(this)
+            toast("Tasti musicali spenti: non servono più")
+        }
+        if (on && Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 12)
+        if (on && !Avvisi.permesso(this)) chiediAccesso()
+        Avvisi.aggiorna(this)
+        aggiornaTutto()
+    }
+
+    private fun chiediAccesso() {
+        AlertDialog.Builder(this).setTitle("Accesso alle notifiche")
+            .setMessage("Serve a CustomBand per accorgersi quando cancelli un comando dalla band. " +
+                "Degli avvisi delle altre app non legge né salva il contenuto.\n\n" +
+                "Se Android dice «impostazione con restrizioni»: Info app di CustomBand → menu ⋮ → Consenti impostazioni con restrizioni.")
+            .setPositiveButton("Apri") { _, _ -> startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun modificaComando(c: ComandoBand?) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(22), ui.dp(8), ui.dp(22), 0) }
+        val nome = EditText(this).apply { setText(c?.nome ?: ""); hint = "Nome sulla band (es. Luci sala)"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
+        val ent = EditText(this).apply { setText(c?.entita ?: ""); hint = "Entità (es. light.sala)"; inputType = InputType.TYPE_CLASS_TEXT }
+        val conf = CheckBox(this).apply { text = "Chiedi conferma sulla band (consigliato per cancelli e serrature)"; isChecked = c?.conferma ?: true }
+        var serv = c?.servizio ?: ""
+        fun id() = ent.text.toString().trim()
+        lateinit var azione: TextView
+        azione = ui.bottone("Azione") {
+            val a = HA.azioni(id())
+            if (a.isEmpty()) toast("Prima scegli un'entità supportata")
+            else AlertDialog.Builder(this).setTitle("Cosa deve fare?")
+                .setItems(a.map { it.second }.toTypedArray()) { _, i -> serv = a[i].first; azione.text = "Azione: ${a[i].second}" }.show()
+        }
+        if (c != null) azione.text = "Azione: ${HA.nomeAzione(c.entita, c.servizio)}"
+        box.addView(nome)
+        box.addView(ent)
+        box.addView(ui.bottone("Scegli da Home Assistant") {
+            scegliEntita { e, n ->
+                ent.setText(e); serv = ""
+                azione.text = "Azione: ${HA.nomeAzione(e, "")}"
+                if (nome.text.isBlank()) nome.setText(n)
+            }
+        }, ui.lp(top = 6))
+        box.addView(azione, ui.lp(top = 8))
+        box.addView(conf, ui.lp(top = 8))
+        val d = AlertDialog.Builder(this).setTitle(if (c == null) "Nuovo comando" else "Modifica comando")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Salva", null)
+            .setNegativeButton("Annulla", null)
+        if (c != null) d.setNeutralButton("Elimina") { _, _ -> prefs.togliComandoBand(c.id); Avvisi.aggiorna(this); aggiornaAvvisi() }
+        val f = d.show()
+        // «Salva» non chiude la finestra se l'entità non va bene
+        f.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (HA.servizio(id()) == null) { toast("Entità mancante o non supportata"); return@setOnClickListener }
+            if (HA.azioni(id()).none { it.first == serv }) serv = ""
+            prefs.salvaComandoBand(ComandoBand(c?.id ?: java.util.UUID.randomUUID().toString().take(8),
+                nome.text.toString().trim(), id(), serv, conf.isChecked, c?.attivo ?: true))
+            Avvisi.aggiorna(this); aggiornaAvvisi(); f.dismiss()
+        }
+    }
+
     private fun scegliEntita(scelta: (String, String) -> Unit) {
         toast("Leggo le entità…")
         Thread {
@@ -363,14 +476,15 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun provaTasto(t: Tasto) {
-        val c = prefs.comando(t)
-        AlertDialog.Builder(this).setTitle("Eseguire «${c.nome.ifBlank { c.entita }}»?")
-            .setMessage("Il comando parte davvero (${c.entita} → ${HA.azione(c.entita)}).")
+    private fun provaTasto(t: Tasto) { val c = prefs.comando(t); prova(c.nome.ifBlank { c.entita }, c.entita, "") }
+
+    private fun prova(nome: String, entita: String, serv: String) {
+        AlertDialog.Builder(this).setTitle("Eseguire «$nome»?")
+            .setMessage("Il comando parte davvero ($entita → ${HA.nomeAzione(entita, serv)}).")
             .setPositiveButton("Esegui") { _, _ ->
                 Thread {
-                    val r = HA.esegui(prefs, c.entita)
-                    prefs.annota((if (r.ok) "✓ " else "⚠ ") + "${c.nome.ifBlank { c.entita }}${r.suffisso} (prova dall'app) — ${r.messaggio}")
+                    val r = HA.esegui(prefs, entita, serv)
+                    prefs.annota((if (r.ok) "✓ " else "⚠ ") + "$nome${r.suffisso} (prova dall'app) — ${r.messaggio}")
                     runOnUiThread { toast(if (r.ok) "✓ Eseguito${r.suffisso}" else "⚠ ${r.messaggio}"); aggiornaRegistro() }
                 }.start()
             }

@@ -1,4 +1,4 @@
-# CustomBand — v1.3 (4)
+# CustomBand — v1.4 (5)
 
 > **EN** — Android app that turns the music buttons of a Xiaomi Smart Band (tested target: Smart Band 11 Active)
 > into Home Assistant actions, e.g. opening a gate. It registers itself as a media player, so the band's
@@ -21,6 +21,15 @@ e trasforma ogni tasto in un comando per Home Assistant.
   (app, notifica o riquadro «CustomBand» nelle impostazioni rapide).
 - Fuori casa il comando arriva a Home Assistant tramite la tua VPN (es. WireGuard) oppure l'indirizzo di riserva (es. Nabu Casa).
 - Riparte da solo all'accensione del telefono.
+
+### Comandi senza lettore musicale (sperimentale)
+Ogni comando appare **fra gli avvisi della band**. Lo **cancelli dalla band** e parte; poi torna da solo con l'esito.
+- Accendendoli si spengono i tasti musicali: CustomBand non risulta più un lettore musicale (era quello a far comparire la Dynamic Island).
+- Quanti comandi vuoi, ognuno con nome, entità e azione (es. apri, chiudi, accendi, spegni).
+- **Conferma** (attiva di base): arriva «Confermi …?», da cancellare entro 20 s.
+- Cancellare più avvisi insieme, o toglierli dal telefono, **non esegue niente**.
+- Servono l'**accesso alle notifiche** per CustomBand e, in Mi Fitness, le notifiche di CustomBand attive.
+- Attenzione: un'altra app con accesso alle notifiche che cancella l'avviso è indistinguibile dalla band. Per cancelli e serrature lascia la conferma.
 
 ### Entità supportate
 | Tipo | Azione |
@@ -76,6 +85,7 @@ L'app parla solo con il tuo Home Assistant: nessun server esterno, nessuna stati
 - **Attesa prima di riprendere i tasti** dopo la musica di un'altra app.
 
 ## Novità
+- **v1.4 (5)**: comandi **senza lettore musicale**, come avvisi sulla band, con azione a scelta e conferma.
 - **v1.3 (4)**: dopo aver acceso o spento qualcosa la band dice com'è adesso (`ON` / `OFF`);
   «Home3D simula presenza» in cima all'elenco, per comandare la simulazione di presenza di Home3D Dashboard.
 - **v1.2 (3)**: nuova icona (band con tasto ⏭) al posto del cancello, anche in notifica e nel riquadro rapido.

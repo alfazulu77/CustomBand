@@ -33,6 +33,19 @@ object HA {
         "fan" to "toggle"
     )
 
+    /** Azioni fra cui scegliere per i comandi della band: (servizio, descrizione). */
+    fun azioni(entita: String): List<Pair<String, String>> = when (dominio(entita)) {
+        "cover" -> listOf("open_cover" to "Apri", "close_cover" to "Chiudi", "stop_cover" to "Ferma", "toggle" to "Apri / chiudi")
+        "lock" -> listOf("unlock" to "Sblocca", "lock" to "Blocca")
+        "switch" -> listOf("turn_on" to "Accendi", "turn_off" to "Spegni", "toggle" to "Inverti")
+        "light", "input_boolean", "fan" -> listOf("toggle" to "Inverti", "turn_on" to "Accendi", "turn_off" to "Spegni")
+        "automation" -> listOf("trigger" to "Esegui ora", "turn_on" to "Attiva", "turn_off" to "Disattiva")
+        else -> servizio(entita)?.let { listOf(it to "Esegui") } ?: emptyList()
+    }
+
+    fun nomeAzione(entita: String, serv: String): String =
+        azioni(entita).let { a -> (a.firstOrNull { it.first == serv } ?: a.firstOrNull())?.second } ?: "non supportata"
+
     fun dominio(entita: String) = entita.substringBefore('.', "")
     fun servizio(entita: String): String? = SERVIZI[dominio(entita)]
 
@@ -96,13 +109,13 @@ object HA {
     }
 
     /** Esegue l'azione dell'entità (apri cancello, premi pulsante, avvia script…). */
-    fun esegui(p: Prefs, entita: String): Esito {
-        val serv = servizio(entita) ?: return Esito(false, "tipo di entità non supportato: $entita")
+    fun esegui(p: Prefs, entita: String, scelto: String = ""): Esito {
+        val serv = azioni(entita).firstOrNull { it.first == scelto }?.first ?: servizio(entita) ?: return Esito(false, "tipo di entità non supportato: $entita")
         return try {
             val corpo = JSONObject().put("entity_id", entita).toString()
             val (base, code, _) = chiama(p, "/api/services/${dominio(entita)}/$serv", corpo)
             if (code in 200..299) Esito(true, "eseguito via ${base.substringAfter("://")}",
-                if (serv == "toggle") statoDopo(p, entita) else null)
+                if (serv == "toggle" && dominio(entita) != "cover") statoDopo(p, entita) else null)
             else Esito(false, spiega(code))
         } catch (e: Exception) {
             Esito(false, e.message ?: "errore")

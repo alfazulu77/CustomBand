@@ -2,6 +2,8 @@ package it.customband
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -16,6 +18,12 @@ enum class Tasto(val chiave: String, val etichetta: String, val sigla: String) {
 /** Cosa fa un tasto: nome breve, entità di Home Assistant, conferma con doppia pressione. */
 data class Comando(val nome: String, val entita: String, val conferma: Boolean) {
     val impostato get() = entita.isNotBlank()
+}
+
+/** Un comando mostrato sulla band come avviso. servizio vuoto = azione abituale dell'entità. */
+data class ComandoBand(val id: String, val nome: String, val entita: String, val servizio: String,
+                       val conferma: Boolean, val attivo: Boolean) {
+    val titolo get() = nome.ifBlank { entita }
 }
 
 /** Impostazioni salvate dell'app. */
@@ -73,6 +81,37 @@ class Prefs(ctx: Context) {
     var notificaEsito: Boolean
         get() = sp.getBoolean("notificaEsito", true)
         set(v) = sp.edit().putBoolean("notificaEsito", v).apply()
+
+    // ---------- Comandi come avvisi sulla band ----------
+    var usaAvvisi: Boolean
+        get() = sp.getBoolean("usaAvvisi", false)
+        set(v) = sp.edit().putBoolean("usaAvvisi", v).apply()
+
+    fun comandiBand(): List<ComandoBand> = try {
+        val a = JSONArray(sp.getString("comandiBand", "[]") ?: "[]")
+        (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i)
+            ComandoBand(o.getString("id"), o.optString("nome"), o.optString("entita"), o.optString("servizio"),
+                o.optBoolean("conferma", true), o.optBoolean("attivo", true))
+        }
+    } catch (_: Exception) { emptyList() }
+
+    private fun scriviComandi(l: List<ComandoBand>) {
+        val a = JSONArray()
+        l.forEach { c ->
+            a.put(JSONObject().put("id", c.id).put("nome", c.nome).put("entita", c.entita)
+                .put("servizio", c.servizio).put("conferma", c.conferma).put("attivo", c.attivo))
+        }
+        sp.edit().putString("comandiBand", a.toString()).apply()
+    }
+
+    /** Aggiunge il comando, o lo sostituisce se esiste già. */
+    fun salvaComandoBand(c: ComandoBand) {
+        val l = comandiBand()
+        scriviComandi(if (l.any { it.id == c.id }) l.map { if (it.id == c.id) c else it } else l + c)
+    }
+
+    fun togliComandoBand(id: String) = scriviComandi(comandiBand().filter { it.id != id })
 
     // ---------- Registro degli eventi ----------
     fun registro(): List<String> =

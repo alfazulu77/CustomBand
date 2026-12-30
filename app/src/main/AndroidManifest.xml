@@ -36,6 +36,16 @@
         </service>
 
         <service
+            android:name=".Avvisi"
+            android:exported="true"
+            android:label="CustomBand"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".Riquadro"
             android:exported="true"
             android:icon="@drawable/ic_band"
