@@ -1,4 +1,4 @@
-# CustomBand — v1.2 (3)
+# CustomBand — v1.3 (4)
 
 > **EN** — Android app that turns the music buttons of a Xiaomi Smart Band (tested target: Smart Band 11 Active)
 > into Home Assistant actions, e.g. opening a gate. It registers itself as a media player, so the band's
@@ -34,6 +34,14 @@ e trasforma ogni tasto in un comando per Home Assistant.
 | `scene.*` | `turn_on` |
 | `light.*`, `input_boolean.*`, `fan.*` | `toggle` |
 
+Per le voci con `toggle` la band mostra anche il risultato: `OK: Presenza ON` oppure `OK: Presenza OFF`.
+
+### Simula presenza (Home3D Dashboard)
+Con [Home3D Dashboard](https://github.com/alfazulu77/Home3D-Dashboard) puoi accendere e spegnere la simulazione di presenza da un tasto:
+1. Nella plancia prepara e salva **Simula presenza**.
+2. In CustomBand: **Tasti → Imposta → Scegli da Home Assistant**. «Home3D simula presenza» è la prima voce.
+3. Come nome breve scrivi per esempio `Presenza` e salva.
+
 > Consiglio: se il cancello è un relè `switch`, crea in Home Assistant uno **script** «Apri cancello»
 > che lo accende e lo rispegne dopo 1 s, e assegna lo script al tasto.
 
@@ -68,6 +76,8 @@ L'app parla solo con il tuo Home Assistant: nessun server esterno, nessuna stati
 - **Attesa prima di riprendere i tasti** dopo la musica di un'altra app.
 
 ## Novità
+- **v1.3 (4)**: dopo aver acceso o spento qualcosa la band dice com'è adesso (`ON` / `OFF`);
+  «Home3D simula presenza» in cima all'elenco, per comandare la simulazione di presenza di Home3D Dashboard.
 - **v1.2 (3)**: nuova icona (band con tasto ⏭) al posto del cancello, anche in notifica e nel riquadro rapido.
 - **v1.1 (2)**: **modalità discreta** (attiva di base): il lettore resta «in pausa», così la Dynamic Island
   non si accende più; i tasti della band arrivano lo stesso. Se la band non li riceve, spegnila nelle Opzioni.

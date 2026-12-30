@@ -182,9 +182,9 @@ class Servizio : Service() {
             h.post {
                 val origine = if (daProva) "prova dall'app" else "band ${t.sigla}"
                 if (e.ok) {
-                    prefs.annota("✓ ${nome(c)} ($origine) — ${e.messaggio}")
-                    mostra("OK: ${nome(c)}")
-                    esito("✓ ${nome(c)}", "Comando eseguito")
+                    prefs.annota("✓ ${nome(c)}${e.suffisso} ($origine) — ${e.messaggio}")
+                    mostra("OK: ${nome(c)}${e.suffisso}")
+                    esito("✓ ${nome(c)}${e.suffisso}", "Comando eseguito")
                 } else {
                     prefs.annota("⚠ ${nome(c)} ($origine) — ${e.messaggio}")
                     mostra("ERRORE: ${nome(c)}")

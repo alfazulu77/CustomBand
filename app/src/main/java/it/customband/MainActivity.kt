@@ -329,7 +329,7 @@ class MainActivity : Activity() {
         box.addView(ent)
         box.addView(ui.bottone("Scegli da Home Assistant") { scegliEntita { id, n -> ent.setText(id); if (nome.text.isBlank()) nome.setText(n) } }, ui.lp(top = 6))
         box.addView(conf, ui.lp(top = 8))
-        box.addView(ui.testo("Tipi supportati: cover (apre), lock (sblocca), button, script, switch, automation, scene, light.", 12.5f, ui.tenue), ui.lp(top = 6))
+        box.addView(ui.testo("Tipi supportati: cover (apre), lock (sblocca), button, script, switch, automation, scene, light, input_boolean.", 12.5f, ui.tenue), ui.lp(top = 6))
         AlertDialog.Builder(this).setTitle(t.etichetta).setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Salva") { _, _ ->
                 val id = ent.text.toString().trim()
@@ -370,8 +370,8 @@ class MainActivity : Activity() {
             .setPositiveButton("Esegui") { _, _ ->
                 Thread {
                     val r = HA.esegui(prefs, c.entita)
-                    prefs.annota((if (r.ok) "✓ " else "⚠ ") + "${c.nome.ifBlank { c.entita }} (prova dall'app) — ${r.messaggio}")
-                    runOnUiThread { toast(if (r.ok) "✓ Eseguito" else "⚠ ${r.messaggio}"); aggiornaRegistro() }
+                    prefs.annota((if (r.ok) "✓ " else "⚠ ") + "${c.nome.ifBlank { c.entita }}${r.suffisso} (prova dall'app) — ${r.messaggio}")
+                    runOnUiThread { toast(if (r.ok) "✓ Eseguito${r.suffisso}" else "⚠ ${r.messaggio}"); aggiornaRegistro() }
                 }.start()
             }
             .setNegativeButton("Annulla", null).show()

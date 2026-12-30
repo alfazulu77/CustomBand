@@ -9,7 +9,14 @@ import java.net.URL
 /** Chiamate a Home Assistant (API REST). Da usare sempre fuori dal thread principale. */
 object HA {
 
-    data class Esito(val ok: Boolean, val messaggio: String)
+    /** acceso = stato dopo il comando, per ciò che si accende e si spegne; null se non si sa. */
+    data class Esito(val ok: Boolean, val messaggio: String, val acceso: Boolean? = null) {
+        /** Da aggiungere al nome: " ON", " OFF" oppure niente. */
+        val suffisso get() = when (acceso) { true -> " ON"; false -> " OFF"; null -> "" }
+    }
+
+    /** Interruttore creato da Home3D Dashboard per la simulazione di presenza. */
+    private const val PRESENZA = "input_boolean.home3d_simula_presenza"
 
     /** Entità che hanno senso per un pulsante, con il servizio da chiamare. */
     private val SERVIZI = mapOf(
@@ -94,12 +101,21 @@ object HA {
         return try {
             val corpo = JSONObject().put("entity_id", entita).toString()
             val (base, code, _) = chiama(p, "/api/services/${dominio(entita)}/$serv", corpo)
-            if (code in 200..299) Esito(true, "eseguito via ${base.substringAfter("://")}")
+            if (code in 200..299) Esito(true, "eseguito via ${base.substringAfter("://")}",
+                if (serv == "toggle") statoDopo(p, entita) else null)
             else Esito(false, spiega(code))
         } catch (e: Exception) {
             Esito(false, e.message ?: "errore")
         }
     }
+
+    /** Dopo un «inverti» legge se l'entità è accesa o spenta. Se non riesce, il comando resta valido. */
+    private fun statoDopo(p: Prefs, entita: String): Boolean? = try {
+        if (dominio(entita) != "input_boolean") Thread.sleep(800)   // luci e ventole aggiornano lo stato con un attimo di ritardo
+        val (_, code, testo) = chiama(p, "/api/states/$entita", null)
+        if (code !in 200..299) null
+        else when (JSONObject(testo).optString("state")) { "on" -> true; "off" -> false; else -> null }
+    } catch (_: Exception) { null }
 
     /** Verifica indirizzo e token. */
     fun prova(p: Prefs): Esito = try {
@@ -123,6 +139,6 @@ object HA {
             out.add(id to nome)
         }
         val ordine = listOf("cover", "lock", "button", "input_button", "script", "switch")
-        return out.sortedWith(compareBy({ ordine.indexOf(dominio(it.first)).let { i -> if (i < 0) 99 else i } }, { it.second.lowercase() }))
+        return out.sortedWith(compareBy({ if (it.first == PRESENZA) 0 else 1 }, { ordine.indexOf(dominio(it.first)).let { i -> if (i < 0) 99 else i } }, { it.second.lowercase() }))
     }
 }
